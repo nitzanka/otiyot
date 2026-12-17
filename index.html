@@ -301,7 +301,7 @@ const EXW={'גזר':['גֶזֶר','גֶּה-זֶר','גֶּזֶער','גֶּעז
 const XK='fghij';
 const NV=c=>{const o={a:NAME(c),b:PLAIN(NAME(c)),c:LAT[c],d:'האות '+PLAIN(NAME(c)),e:PH[c]};(EXN[c]||[]).forEach((t,i)=>o[XK[i]]=t);return o};
 const WV=w=>{const o={a:WN[w]||w,b:w};(EXW[w]||[]).forEach((t,i)=>o['cdef'[i]]=t);return o};
-const DEFV={'א':'a','ב':'e','ג':'e','ד':'e','ה':'e','ו':'e','ז':'b','ח':'b','ט':'b','י':'c','כ':'b','ל':'e','מ':'b','נ':'b','ס':'e','ע':'b','פ':'c','צ':'e','ק':'a','ר':'e','ש':'b','ת':'e','ך':'d','ם':'e','ן':'e','ף':'c','ץ':'e',};const defV=c=>(c=='ד'||c=='ל')?'j':'a';
+const DEFV={'א':'a','ב':'e','ג':'e','ד':'e','ה':'e','ו':'e','ז':'b','ח':'b','ט':'b','י':'c','כ':'b','ל':'e','מ':'b','נ':'b','ס':'e','ע':'b','פ':'c','צ':'e','ק':'a','ר':'e','ש':'b','ת':'e','ך':'d','ם':'e','ן':'e','ף':'c','ץ':'e',};const DNV={"א": "a", "ב": "e", "ג": "e", "ד": "j", "ה": "e", "ו": "e", "ז": "a", "ח": "e", "ט": "e", "י": "e", "כ": "a", "ל": "j", "מ": "e", "נ": "e", "ס": "a", "ע": "d", "פ": "g", "צ": "e", "ק": "a", "ר": "e", "ש": "c", "ת": "d", "ך": "d", "ם": "a", "ן": "a", "ף": "h", "ץ": "e"},DWV={"גזר": "c", "זברה": "a", "עוגה": "a", "פרח": "f", "ספר": "a"};const defV=c=>DNV[c]||'a',defW=w=>DWV[w]||'b';
 const WN={};
 const N=c=>({n:c}),Wd=w=>({w});
 const WORDS=[['דג','דָּג','🐟'],['יד','יָד','✋'],['צב','צָב','🐢'],['הר','הַר','⛰️'],['עץ','עֵץ','🌳'],['אף','אַף','👃'],['לב','לֵב','❤️'],['נר','נֵר','🕯️'],['שן','שֵׁן','🦷'],['ים','יָם','🌊'],
@@ -393,7 +393,7 @@ let BIN=null;const bin=()=>BIN||(BIN=fetch('clips-253df1d8.mp3').then(r=>{if(!r.
 function loadClip(id){const k=id.join();return BUF[k]||(BUF[k]=bin().then(a=>new Promise((ok,no)=>AC.decodeAudioData(a.slice(id[0],id[0]+id[1]),ok,no))).catch(e=>{delete BUF[k];throw e}))}
 addEventListener('pointerdown',()=>{bin().catch(()=>{})},{once:true});
 function preload(list){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();list.forEach(t=>CLIPS[t]&&loadClip(CLIPS[t]).catch(()=>{}))}catch(e){}}
-function clipText(p){if(typeof p=='string')return p;if(p.n&&REC[p.n])return['האות',{rec:p.n}];if(p.n){const v=(S.nv||{})[p.n]||defV(p.n);const t=NV(p.n)[v];return v=='d'?t:['האות',t]}const v=(S.wv||{})[p.w]||'b';return WV(p.w)[v]||p.w}
+function clipText(p){if(typeof p=='string')return p;if(p.n&&REC[p.n])return['האות',{rec:p.n}];if(p.n){const v=(S.nv||{})[p.n]||defV(p.n);const t=NV(p.n)[v];return v=='d'?t:['האות',t]}const v=(S.wv||{})[p.w]||defW(p.w);return WV(p.w)[v]||p.w}
 async function say(t,cut=true){const parts=(Array.isArray(t)?t:[t]).flatMap(clipText);
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!='running')AC.resume()}catch(e){}
   const txt=()=>parts.map(p=>typeof p=='string'?p:PLAIN(NAME(p.rec))).join(' ');
@@ -713,7 +713,7 @@ $('doPrint').onclick=()=>{try{window.print()}catch(e){}$('prNote').textContent='
 function renderPron(){S.nv=S.nv||{};S.wv=S.wv||{};
   const pic={};L.forEach(o=>pic[o.w]=o.pic);WORDS.forEach(w=>pic[w[0]]=w[2]);
   $('pron').innerHTML='<h4>שמות האותיות</h4>'+ALL.map(c=>`<div class="r"><b>${c}</b><span>${PLAIN(NAME(c))}</span>${Object.keys(NV(c)).map((v,i)=>`<button data-n="${c}" data-v="${v}" class="${(S.nv[c]||defV(c))==v?'on':''}">${i+1}</button>`).join('')}</div>`).join('')
-   +'<h4>מילים</h4>'+Object.keys(WN).map(w=>`<div class="r"><b>${pic[w]||''}</b><span>${w}</span>${Object.keys(WV(w)).map((v,i)=>`<button data-w="${w}" data-v="${v}" class="${(S.wv[w]||'b')==v?'on':''}">▶ ${i+1}</button>`).join('')}</div>`).join('')}
+   +'<h4>מילים</h4>'+Object.keys(WN).map(w=>`<div class="r"><b>${pic[w]||''}</b><span>${w}</span>${Object.keys(WV(w)).map((v,i)=>`<button data-w="${w}" data-v="${v}" class="${(S.wv[w]||defW(w))==v?'on':''}">▶ ${i+1}</button>`).join('')}</div>`).join('')}
 $('pron').onclick=e=>{const b=e.target.closest('button');if(!b)return;unlockAudio();
   if(b.dataset.n){S.nv[b.dataset.n]=b.dataset.v;say([N(b.dataset.n)])}else{S.wv[b.dataset.w]=b.dataset.v;say([Wd(b.dataset.w)])}
   save();b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x==b))};
