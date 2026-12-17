@@ -299,7 +299,10 @@ const WORDS=[['דג','דָּג','🐟'],['יד','יָד','✋'],['צב','צָב'
 ['סוס','סוּס','🐴'],['גזר','גֶּזֶר','🥕'],['ורד','וֶרֶד','🌹'],['שמש','שֶׁמֶשׁ','☀️'],['ירח','יָרֵחַ','🌙'],['קוף','קוֹף','🐒'],['בית','בַּיִת','🏠'],['כלב','כֶּלֶב','🐶'],['פרח','פֶּרַח','🌸'],['דוב','דּוֹב','🐻'],['חלב','חָלָב','🥛'],['ספר','סֵפֶר','📖'],['דבש','דְּבַשׁ','🍯'],['אמא','אִמָּא','👩'],['אבא','אַבָּא','👨'],
 ['חתול','חָתוּל','🐱'],['כובע','כּוֹבַע','👒'],['עוגה','עוּגָה','🎂'],['ענבים','עֲנָבִים','🍇'],['לימון','לִימוֹן','🍋'],['כדור','כַּדּוּר','⚽'],['תפוח','תַּפּוּחַ','🍎'],['פרפר','פַּרְפַּר','🦋'],['ארנב','אַרְנָב','🐰'],['גלידה','גְּלִידָה','🍦']];
 L.forEach(o=>WN[o.w]=o.wn);WORDS.forEach(w=>WN[w[0]]=w[1]);
-const CHARS=['🐠','🐢','🐙','🐬','🦀','🐳','🦭','🐡','🦦','🐧','🦈','🪼','🐸','🦄','🐰','🦊','🐱','🐶'];
+const CHARS=['🐠','🐬','🧜‍♀️','starfish','🦈','🐢','🐙','🦀','🐳','🦭','🐡','🦦','🐧','🪼','🐸','🦄','🐰','🦊'],FREE=5;
+const SFP=(()=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?22:44;d+=(i?'L':'M')+(50+Math.cos(a)*r).toFixed(1)+' '+(52+Math.sin(a)*r).toFixed(1)}return d+'Z'})();
+const SFSVG=`<svg viewBox="0 0 100 100" width="1em" height="1em" style="overflow:visible"><path d="${SFP}" fill="#ff8a4c" stroke="#ff8a4c" stroke-width="12" stroke-linejoin="round"/><g fill="#ffd2a8"><circle cx="50" cy="22" r="3"/><circle cx="24" cy="46" r="3"/><circle cx="76" cy="46" r="3"/><circle cx="34" cy="78" r="3"/><circle cx="66" cy="78" r="3"/></g><circle cx="42" cy="50" r="5" fill="#fff"/><circle cx="58" cy="50" r="5" fill="#fff"/><circle cx="43" cy="51" r="3" fill="#0c3a55"/><circle cx="59" cy="51" r="3" fill="#0c3a55"/><path d="M43 61q7 6 14 0" stroke="#0c3a55" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+const chHTML=c=>c=='starfish'?SFSVG:c;
 const PER=8; // stars per new friend
 
 /* stroke paths for tracing: box x 0..100, y 0..120 (top line 20, base line 90) */
@@ -345,9 +348,9 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const unlocked=()=>Math.min(CHARS.length,1+Math.floor(S.stars/PER));
+const unlocked=()=>Math.min(CHARS.length,FREE+Math.floor(S.stars/PER));
 if(CHARS.indexOf(S.char)<0||CHARS.indexOf(S.char)>=unlocked())S.char=CHARS[0];
-function addStar(n=1){const before=unlocked();S.stars+=n;save();const now=unlocked();if(now>before){S.char=CHARS[now-1];save();toast('חבר חדש! '+CHARS[now-1]);sfx('win');return CHARS[now-1]}return null}
+function addStar(n=1){const before=unlocked();S.stars+=n;save();const now=unlocked();if(now>before){S.char=CHARS[now-1];save();toast('חבר חדש! '+(CHARS[now-1]=='starfish'?'⭐':CHARS[now-1]));sfx('win');return CHARS[now-1]}return null}
 function mark(ch,ok){const s=S.st[ch]||(S.st[ch]={t:0,c:0});s.t++;if(ok)s.c++;save()}
 const known=ch=>{const s=S.st[ch];return s&&s.c>=3&&s.c/s.t>.7};
 
@@ -409,7 +412,7 @@ function seg(id,key,cb){const el=$(id);const paint=()=>el.querySelectorAll('butt
 function renderHome(){
   $('hello').textContent=S.name?`היי ${S.name}! צוללים ולומדים לקרוא ולכתוב`:'צוללים ולומדים לקרוא ולכתוב!';
   const u=unlocked();
-  $('chars').innerHTML=CHARS.map((c,i)=>`<button data-c="${c}" class="${c==S.char?'on':''} ${i>=u?'lock':''}" aria-label="דמות">${i<u?c:'❔'}</button>`).join('');
+  $('chars').innerHTML=CHARS.map((c,i)=>`<button data-c="${c}" class="${c==S.char?'on':''} ${i>=u?'lock':''}" aria-label="דמות">${i<u?chHTML(c):'❔'}</button>`).join('');
   $('starN').textContent=`⭐ ${S.stars} · עוד ${PER-S.stars%PER} כוכבים לחבר חדש`;
 }
 $('chars').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('lock')){toast('אוספים כוכבים ⭐');return}S.char=b.dataset.c;save();sfx('pop');renderHome()};
@@ -557,7 +560,7 @@ function drawGate(){
 function drawPlayer(){
   const{LW}=geo(),p=P(pxs,PZ),sz=LW*.8*p.s,b=Math.sin(T*3)*sz*.08;
   cx.fillStyle='rgba(12,58,85,.18)';cx.beginPath();cx.ellipse(p.x,p.y-4,sz*.4,sz*.1,0,0,7);cx.fill();
-  cx.save();cx.translate(p.x,p.y-sz*.25-b);cx.rotate(Math.sin(T*3)*.06);emo(S.char,0,0,sz);cx.restore();
+  cx.save();cx.translate(p.x,p.y-sz*.25-b);cx.rotate(Math.sin(T*3)*.06);if(S.char=='starfish'){const k=sz/100;cx.translate(-sz/2,-sz*.85);cx.scale(k,k);cx.rotate(0);const pth=new Path2D(SFP);cx.fillStyle='#ff8a4c';cx.strokeStyle='#ff8a4c';cx.lineWidth=12;cx.lineJoin='round';cx.fill(pth);cx.stroke(pth);cx.fillStyle='#ffd2a8';for(const[x,y]of[[50,22],[24,46],[76,46],[34,78],[66,78]]){cx.beginPath();cx.arc(x,y,3,0,7);cx.fill()}cx.fillStyle='#fff';for(const x of[42,58]){cx.beginPath();cx.arc(x,50,5,0,7);cx.fill()}cx.fillStyle='#0c3a55';for(const x of[43,59]){cx.beginPath();cx.arc(x,51,3,0,7);cx.fill()}cx.strokeStyle='#0c3a55';cx.lineWidth=3;cx.lineCap='round';cx.beginPath();cx.moveTo(43,61);cx.quadraticCurveTo(50,67,57,61);cx.stroke()}else emo(S.char,0,0,sz);cx.restore();
   if(Math.random()<.08)parts.push({x:p.x+(Math.random()-.5)*sz*.4,y:p.y-sz*.9,vx:0,vy:-1,l:.9,c:'#fff',r:2+Math.random()*3});
 }
 requestAnimationFrame(frame);
